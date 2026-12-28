@@ -1,0 +1,12 @@
+{
+  "name": "Discord Deck",
+  "short_name": "Discord Deck",
+  "description": "Discord üçün Stream Deck tipli uzaqdan idarə paneli",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1e1f22",
+  "theme_color": "#1e1f22",
+  "icons": [{"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1e1f22">
+  <meta name="description" content="Discord üçün telefon əsaslı Stream Deck tipli uzaqdan idarə paneli.">
+  <title>Discord Deck</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">D</div><div><h1>Discord Deck</h1><p>REMOTE CONTROL PANEL</p></div></div>
+      <div class="top-actions">
+        <div class="connection-pill" id="connectionStatus"><span class="status-dot"></span><span id="connectionText">Bağlantı yoxdur</span><small id="pingText">— ms</small></div>
+        <button class="icon-button" id="settingsOpen" aria-label="Ayarlar" title="Ayarlar">⚙</button>
+      </div>
+    </header>
+
+    <section class="device-area" id="deviceArea">
+      <div class="section-heading"><div><span class="eyebrow">QUICK CONTROLS</span><h2>İdarə paneli</h2></div><button id="rotateButton" class="subtle-button">↻ Görünüşü dəyiş</button></div>
+      <div class="deck-layout" id="deckLayout">
+        <div class="controls-grid" id="controlsGrid">
+          <button class="deck-button" data-action="mute"><span class="button-icon">🎙</span><span class="button-name">Mikrofon</span><span class="button-state">MUTE</span></button>
+          <button class="deck-button" data-action="deafen"><span class="button-icon">🎧</span><span class="button-name">Sağırlaşdır</span><span class="button-state">DEAFEN</span></button>
+          <button class="deck-button" data-action="camera"><span class="button-icon">▣</span><span class="button-name">Kamera</span><span class="button-state">CAMERA</span></button>
+          <button class="deck-button" data-action="stream"><span class="button-icon">▤</span><span class="button-name">Ekran yayını</span><span class="button-state">STREAM</span></button>
+          <button class="deck-button" data-action="soundboard"><span class="button-icon">♫</span><span class="button-name">Səs paneli</span><span class="button-state">SOUNDBOARD</span></button>
+          <button class="deck-button danger-button" data-action="disconnect"><span class="button-icon">↪</span><span class="button-name">Kanaldan çıx</span><span class="button-state">DISCONNECT</span></button>
+        </div>
+        <button class="ptt-button" id="pttButton" aria-label="Bas və danış">
+          <span class="ptt-label">PUSH TO TALK</span>
+          <span class="ptt-mic">🎤</span>
+          <span class="ptt-main-text" id="pttMainText">BASILI SAXLA</span>
+          <span class="equalizer" id="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="ptt-hint" id="pttHint">Buraxdıqda mikrofon bağlanır</span>
+        </button>
+      </div>
+      <footer class="panel-footer"><span id="modeLabel">MOD: WI-FI</span><span id="demoLabel">DEMO: SÖNÜLÜ</span><span>Discord açıq olmalıdır</span></footer>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="settings-header"><div><span class="eyebrow">CONFIGURATION</span><h2 id="settingsTitle">Ayarlar</h2></div><button class="icon-button" id="settingsClose" aria-label="Bağla">✕</button></header>
+      <nav class="tabs" aria-label="Ayar bölmələri"><button class="tab active" data-tab="connection">Bağlantı</button><button class="tab" data-tab="bluetooth">Bluetooth</button><button class="tab" data-tab="shortcuts">Kısayollar</button></nav>
+      <div class="tab-content active" id="tab-connection">
+        <label class="field-label" for="connectionMode">Bağlantı modu</label>
+        <select class="field" id="connectionMode"><option value="wifi">Wi-Fi (HTTP)</option><option value="usb">USB (ADB Reverse / Tethering)</option><option value="bluetooth">Bluetooth Classic (SPP)</option><option value="ble">Web Bluetooth (BLE - brauzer)</option></select>
+        <div class="field-row"><div class="field-wrap"><label class="field-label" for="pcHost">PC IP / Host</label><input class="field" id="pcHost" value="192.168.1.100" placeholder="192.168.1.100" autocomplete="off"></div><div class="field-wrap port-wrap"><label class="field-label" for="pcPort">Port</label><input class="field" id="pcPort" type="number" min="1" max="65535" value="8765"></div></div>
+        <label class="field-label" for="receiverToken">PC alıcı tokeni</label><input class="field" id="receiverToken" type="password" placeholder="PC konsolunda göstərilən token" autocomplete="off">
+        <button class="text-button" id="usbQuickFill">USB üçün 127.0.0.1 doldur</button>
+        <div class="toggle-row"><div><strong>Demo modu</strong><small>PC olmadan idarəetməni sına</small></div><label class="switch"><input type="checkbox" id="demoMode"><span></span></label></div>
+        <div class="toggle-row"><div><strong>PTT kilidləmə</strong><small>Bir toxunuşla basılı / buraxılmış vəziyyət</small></div><label class="switch"><input type="checkbox" id="pttLock"></label></div>
+        <button class="primary-button full-button" id="testConnection">Bağlantını test et</button>
+        <p class="helper-text">USB ADB üçün PC-də <code>adb reverse tcp:8765 tcp:8765</code> işlədin. Wi-Fi və USB Tethering-də telefonla PC eyni şəbəkədə olmalıdır.</p>
+      </div>
+      <div class="tab-content" id="tab-bluetooth" hidden>
+        <div class="bluetooth-intro"><span class="bluetooth-symbol">ᛒ</span><div><strong>Bluetooth SPP</strong><small>Android-də əvvəlcə PC ilə Bluetooth cütləşdirin.</small></div></div>
+        <button class="secondary-button full-button" id="refreshPaired">Cütləşdirilmiş cihazları yenilə</button>
+        <div id="pairedDevices" class="device-list"><p class="empty-state">Cihaz siyahısı hələ yüklənməyib.</p></div>
+        <div class="button-row"><button class="primary-button" id="btConnect">Bağlan</button><button class="secondary-button" id="btDisconnect">Bağlantını kəs</button></div>
+        <div class="divider-label">BRAUZERDƏ BLE</div>
+        <button class="secondary-button full-button" id="bleConnect">Web Bluetooth cihazına qoşul</button>
+        <p class="helper-text">BLE bağlantısı Chrome/Edge-də HTTPS və uyğun GATT qəbuledicisi tələb edir. Android tətbiqində Bluetooth Classic SPP istifadə olunur.</p>
+      </div>
+      <div class="tab-content" id="tab-shortcuts" hidden>
+        <div class="shortcut-list" id="shortcutList"></div>
+        <button class="secondary-button full-button" id="resetShortcuts">Varsayılanlara sıfırla</button>
+        <p class="helper-text">Hər qısayol Windows-da SendInput scan-code simulyasiyası ilə göndərilir. Discord-un klaviatura qısayolları aktiv olmalıdır.</p>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
